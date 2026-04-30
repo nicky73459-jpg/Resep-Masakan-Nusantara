@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="id" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resep Masakan Nusantara</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <script src="/_sdk/element_sdk.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=DM+Sans:wght@400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+
+    <link href="styles.css" rel="stylesheet" />
+
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  </head>
+  <body class="h-full font-body" style="background-color: #faf6f1">
+    <div
+      id="app"
+      class="h-full w-full overflow-auto"
+      style="background-color: #faf6f1"
+    >
+      <nav
+        class="sticky top-0 z-30 backdrop-blur-md border-b"
+        style="background: rgba(250, 246, 241, 0.92); border-color: #e8ddd3"
+      >
+        <div
+          class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between"
+        >
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🍛</span>
+            <span
+              id="nav-title"
+              class="font-heading text-xl font-bold"
+              style="color: #2d2016"
+              >Resep Nusantara</span
+            >
+          </div>
+          <div class="relative hidden sm:block">
+            <i
+              data-lucide="search"
+              class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
+              style="color: #a08e7a"
+            ></i>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Cari resep..."
+              class="pl-10 pr-4 py-2 rounded-full text-sm border focus:outline-none focus:ring-2"
+              style="
+                background: #fff;
+                border-color: #e8ddd3;
+                color: #2d2016;
+                --tw-ring-color: #c97b3a;
+                width: 240px;
+              "
+            />
+          </div>
+        </div>
+      </nav>
+      <header class="text-center py-12 px-4 fade-in">
+        <h1
+          id="hero-title"
+          class="font-heading text-4xl sm:text-5xl font-bold mb-3"
+          style="color: #2d2016"
+        >
+          Resep Masakan Nusantara
+        </h1>
+        <p
+          id="hero-sub"
+          class="text-lg max-w-xl mx-auto"
+          style="color: #7a6b5d"
+        >
+          Kumpulan resep autentik dari berbagai penjuru Indonesia, mudah diikuti
+          dan lezat disajikan.
+        </p>
+      </header>
+      <div
+        class="max-w-6xl mx-auto px-4 mb-8 flex flex-wrap gap-2 justify-center fade-in stagger-1"
+      >
+        <button
+          class="tag active-tag px-4 py-1.5 rounded-full text-sm font-medium"
+          data-filter="semua"
+          style="background: #c97b3a; color: #fff"
+        >
+          Semua
+        </button>
+        <button
+          class="tag px-4 py-1.5 rounded-full text-sm font-medium"
+          data-filter="ayam"
+          style="background: #f0e6d9; color: #6b5744"
+        >
+          🐔 Ayam
+        </button>
+        <button
+          class="tag px-4 py-1.5 rounded-full text-sm font-medium"
+          data-filter="daging"
+          style="background: #f0e6d9; color: #6b5744"
+        >
+          🥩 Daging
+        </button>
+        <button
+          class="tag px-4 py-1.5 rounded-full text-sm font-medium"
+          data-filter="seafood"
+          style="background: #f0e6d9; color: #6b5744"
+        >
+          🐟 Seafood
+        </button>
+        <button
+          class="tag px-4 py-1.5 rounded-full text-sm font-medium"
+          data-filter="sayur"
+          style="background: #f0e6d9; color: #6b5744"
+        >
+          🥬 Sayur
+        </button>
+        <button
+          class="tag px-4 py-1.5 rounded-full text-sm font-medium"
+          data-filter="jajanan"
+          style="background: #f0e6d9; color: #6b5744"
+        >
+          🍡 Jajanan
+        </button>
+      </div>
+      <div
+        id="recipe-grid"
+        class="max-w-6xl mx-auto px-4 pb-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+      ></div>
+      <div id="empty-state" class="hidden text-center py-16 px-4">
+        <span class="text-5xl mb-4 block">🔍</span>
+        <p class="text-lg font-medium" style="color: #7a6b5d">
+          Tidak ada resep ditemukan
+        </p>
+        <p class="text-sm" style="color: #a08e7a">
+          Coba kata kunci atau kategori lain
+        </p>
+      </div>
+    </div>
+    <div
+      id="modal"
+      class="fixed inset-0 z-50 hidden modal-overlay flex items-center justify-center p-4"
+    >
+      <div
+        class="relative w-full max-w-2xl max-h-[90%] overflow-auto rounded-2xl shadow-2xl"
+        style="background: #fff"
+      >
+        <button
+          id="modal-close"
+          class="absolute top-4 right-4 w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 z-10"
+          style="color: #7a6b5d"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div id="modal-content" class="p-6 sm:p-8"></div>
+      </div>
+    </div>
+    <script>
+      const recipes = [
+        {
+          id: 1,
+          name: "Rendang Daging",
+          category: "daging",
+          image_url:
+            "https://tse1.mm.bing.net/th/id/OIP.MY-O0095VNvbex5Yy6kdUgHaFj?pid=Api&P=0&h=180",
+          time: "120 menit",
+          difficulty: "Menengah",
+          servings: 6,
+          origin: "Padang",
+          desc: "Rendang daging sapi yang empuk dengan bumbu rempah khas Minang.",
+          ingredients: [
+            "500g daging sapi",
+            "200ml santan kental",
+            "3 batang serai",
+            "5 lembar daun jeruk",
+            "4 sdm bumbu rendang",
+            "2 sdm minyak goreng",
+            "Garam secukupnya",
+          ],
+          steps: [
+            "Potong daging sapi menjadi kotak-kotak sedang.",
+            "Tumis bumbu rendang dan serai hingga harum.",
+            "Masukkan daging, aduk rata dengan bumbu.",
+            "Tuang santan, masak dengan api kecil.",
+            "Aduk sesekali hingga santan menyusut dan daging empuk.",
+            "Masak hingga bumbu meresap dan berwarna gelap.",
+          ],
+        },
+        {
+          id: 2,
+          name: "Soto Ayam",
+          category: "ayam",
+          image_url:
+            "https://tse2.mm.bing.net/th/id/OIP.21PkJQkbB89svSiviLCDBQHaE8?pid=Api&P=0&h=180",
+          time: "60 menit",
+          difficulty: "Mudah",
+          servings: 4,
+          origin: "Jawa",
+          desc: "Soto ayam kuning segar dengan kuah kaldu yang gurih.",
+          ingredients: [
+            "500g ayam",
+            "2L air",
+            "3 sdm bumbu kuning",
+            "2 batang serai",
+            "100g soun",
+            "4 butir telur rebus",
+            "Bawang goreng",
+            "Jeruk nipis",
+          ],
+          steps: [
+            "Rebus ayam hingga matang, suwir-suwir dagingnya.",
+            "Tumis bumbu kuning dan serai hingga harum.",
+            "Masukkan tumisan ke dalam kaldu ayam.",
+            "Rendam soun dalam air panas hingga lunak.",
+            "Sajikan soun di mangkuk, tuang kuah panas.",
+            "Tambahkan ayam suwir, telur, bawang goreng, dan jeruk nipis.",
+          ],
+        },
+        {
+          id: 3,
+          name: "Ikan Bakar Rica",
+          category: "seafood",
+          image_url:
+            "https://tse2.mm.bing.net/th/id/OIP.UoCuh8OsbV3YFi55Ph3X2gHaE6?pid=Api&P=0&h=180",
+          time: "4 five",
+          difficulty: "Mudah",
+          servings: 3,
+          origin: "Manado",
+          desc: "Ikan bakar pedas dengan sambal rica-rica khas Manado.",
+          ingredients: [
+            "1 ekor ikan kakap",
+            "10 buah cabai rawit",
+            "5 buah cabai merah",
+            "4 siung bawang putih",
+            "2 batang serai",
+            "Jeruk nipis",
+            "Garam dan gula",
+          ],
+          steps: [
+            "Bersihkan ikan, lumuri dengan jeruk nipis dan garam.",
+            "Haluskan cabai, bawang putih, dan serai.",
+            "Tumis bumbu halus hingga matang dan harum.",
+            "Bakar ikan di atas bara api hingga kecokelatan.",
+            "Olesi ikan dengan sambal rica-rica.",
+            "Sajikan hangat dengan nasi dan lalapan.",
+          ],
+        },
+        {
+          id: 4,
+          name: "Gado-Gado",
+          category: "sayur",
+          image_url:
+            "https://tse4.mm.bing.net/th/id/OIP.IliL5Jcr8DZpIL2bg70_BQHaE8?pid=Api&P=0&h=180",
+          time: "30 menit",
+          difficulty: "Mudah",
+          servings: 4,
+          origin: "Jakarta",
+          desc: "Salad sayuran segar dengan saus kacang kental yang lezat.",
+          ingredients: [
+            "200g kacang tanah goreng",
+            "100g kangkung",
+            "100g tauge",
+            "2 buah tahu goreng",
+            "3 buah kentang rebus",
+            "Lontong",
+            "Kerupuk",
+          ],
+          steps: [
+            "Rebus kangkung dan tauge sebentar, tiriskan.",
+            "Haluskan kacang tanah, tambahkan air, gula, garam.",
+            "Potong kentang, tahu, dan lontong.",
+            "Tata sayuran dan lauk di piring.",
+            "Siram dengan saus kacang.",
+            "Taburi kerupuk dan sajikan.",
+          ],
+        },
+        {
+          id: 5,
+          name: "Ayam Geprek",
+          category: "ayam",
+          image_url:
+            "https://tse1.mm.bing.net/th/id/OIP.VYJk5NJS90Kr4Go-dbwfxAHaEK?pid=Api&P=0&h=180",
+          time: "3 five",
+          difficulty: "Mudah",
+          servings: 2,
+          origin: "Yogyakarta",
+          desc: "Ayam goreng tepung yang digeprek dengan sambal bawang pedas.",
+          ingredients: [
+            "2 potong dada ayam",
+            "100g tepung terigu",
+            "50g tepung maizena",
+            "1 butir telur",
+            "10 buah cabai rawit",
+            "5 siung bawang putih",
+            "Garam dan merica",
+          ],
+          steps: [
+            "Marinasi ayam dengan garam dan merica.",
+            "Celupkan ke telur, lalu gulingkan di campuran tepung.",
+            "Goreng ayam hingga keemasan dan matang.",
+            "Ulek cabai rawit dan bawang putih.",
+            "Geprek ayam, lalu siram sambal di atasnya.",
+            "Sajikan dengan nasi hangat.",
+          ],
+        },
+        {
+          id: 6,
+          name: "Klepon",
+          category: "jajanan",
+          image_url:
+            "https://tse2.mm.bing.net/th/id/OIP.mMh01zPQ03cOz7TBvbJCPAHaHD?pid=Api&P=0&h=180",
+          time: "40 menit",
+          difficulty: "Menengah",
+          servings: 20,
+          origin: "Jawa",
+          desc: "Bola-bola pandan berisi gula merah yang dilumuri kelapa parut.",
+          ingredients: [
+            "250g tepung ketan",
+            "150ml air pandan",
+            "100g gula merah serut",
+            "100g kelapa parut",
+            "Sedikit garam",
+            "Pewarna hijau pandan",
+          ],
+          steps: [
+            "Campur tepung ketan, air pandan, garam, aduk rata.",
+            "Ambil sedikit adonan, pipihkan, isi gula merah.",
+            "Bulatkan adonan, pastikan gula tertutup rapat.",
+            "Rebus dalam air mendidih hingga mengapung.",
+            "Angkat, gulingkan di kelapa parut.",
+            "Sajikan selagi hangat agar gula meleleh.",
+          ],
+        },
+      ];
+
+      let currentFilter = "semua";
+      let currentSearch = "";
+
+      const defaultConfig = {
+        site_title: "Resep Masakan Nusantara",
+        hero_subtitle:
+          "Kumpulan resep autentik dari berbagai penjuru Indonesia, mudah diikuti dan lezat disajikan.",
+        background_color: "#FAF6F1",
+        surface_color: "#FFFFFF",
+        text_color: "#2D2016",
+        primary_action_color: "#C97B3A",
+        secondary_action_color: "#7A6B5D",
+        font_family: "Playfair Display",
+        font_size: 16,
+      };
+
+      function renderCards() {
+        const grid = document.getElementById("recipe-grid");
+        const empty = document.getElementById("empty-state");
+        const filtered = recipes.filter((r) => {
+          const matchCat =
+            currentFilter === "semua" || r.category === currentFilter;
+          const matchSearch =
+            !currentSearch ||
+            r.name.toLowerCase().includes(currentSearch) ||
+            r.desc.toLowerCase().includes(currentSearch);
+          return matchCat && matchSearch;
+        });
+
+        grid.innerHTML = "";
+        if (filtered.length === 0) {
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        const cfg = window.elementSdk?.config || defaultConfig;
+
+        filtered.forEach((r, i) => {
+          const card = document.createElement("div");
+          card.className = `recipe-card rounded-2xl overflow-hidden cursor-pointer fade-in stagger-${(i % 6) + 1}`;
+          card.style.background =
+            cfg.surface_color || defaultConfig.surface_color;
+          card.style.border = `1px solid #E8DDD3`;
+
+          // Logika untuk menampilkan foto atau emoji bawaan
+          let imageHeader;
+          if (r.image_url) {
+            imageHeader = `<img src="${r.image_url}" alt="${r.name}" class="h-44 w-full object-cover">`;
+          } else {
+            imageHeader = `<div class="h-44 flex items-center justify-center text-7xl" style="background: linear-gradient(135deg, #F5EDE3, #E8DDD3);">${r.emoji}</div>`;
+          }
+
+          card.innerHTML = `
+      ${imageHeader}
+      <div class="p-5">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-xs font-medium px-2 py-0.5 rounded-full" style="background: ${cfg.primary_action_color || defaultConfig.primary_action_color}22; color: ${cfg.primary_action_color || defaultConfig.primary_action_color};">${r.origin}</span>
+          <span class="text-xs" style="color: ${cfg.secondary_action_color || defaultConfig.secondary_action_color};">⏱ ${r.time}</span>
+        </div>
+        <h3 class="font-heading text-lg font-bold mb-1" style="color: ${cfg.text_color || defaultConfig.text_color};">${r.name}</h3>
+        <p class="text-sm leading-relaxed mb-3" style="color: ${cfg.secondary_action_color || defaultConfig.secondary_action_color};">${r.desc}</p>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium px-2 py-1 rounded-full" style="background: #F0E6D9; color: #6B5744;">${r.difficulty}</span>
+          <span class="text-sm font-medium" style="color: ${cfg.primary_action_color || defaultConfig.primary_action_color};">Lihat Resep →</span>
+        </div>
+      </div>`;
+          card.onclick = () => openModal(r);
+          grid.appendChild(card);
+        });
+        lucide.createIcons();
+      }
+
+      function openModal(r) {
+        const cfg = window.elementSdk?.config || defaultConfig;
+        const modal = document.getElementById("modal");
+        const content = document.getElementById("modal-content");
+        let servings = r.servings;
+
+        function renderModal() {
+          const ratio = servings / r.servings;
+
+          // Logika untuk menampilkan foto atau emoji pada modal
+          let modalHeader;
+          if (r.image_url) {
+            modalHeader = `<img src="${r.image_url}" alt="${r.name}" class="w-full h-64 object-cover rounded-xl mb-4">`;
+          } else {
+            modalHeader = `<span class="text-6xl block mb-3">${r.emoji}</span>`;
+          }
+
+          content.innerHTML = `
+      <div class="text-center mb-6">
+        ${modalHeader}
+        <h2 class="font-heading text-2xl sm:text-3xl font-bold mb-1" style="color: ${cfg.text_color || defaultConfig.text_color};">${r.name}</h2>
+        <p class="text-sm" style="color: ${cfg.secondary_action_color || defaultConfig.secondary_action_color};">${r.origin} · ${r.time} · ${r.difficulty}</p>
+      </div>
+      <div class="flex items-center justify-center gap-4 mb-6 p-3 rounded-xl" style="background: #FAF6F1;">
+        <button id="srv-minus" class="serving-btn w-8 h-8 flex items-center justify-center rounded-full font-bold" style="background: ${cfg.primary_action_color || defaultConfig.primary_action_color}; color: #FFF;">−</button>
+        <span class="font-medium" style="color: ${cfg.text_color || defaultConfig.text_color};"><span class="text-xl font-bold">${servings}</span> porsi</span>
+        <button id="srv-plus" class="serving-btn w-8 h-8 flex items-center justify-center rounded-full font-bold" style="background: ${cfg.primary_action_color || defaultConfig.primary_action_color}; color: #FFF;">+</button>
+      </div>
+      <div class="mb-6">
+        <h3 class="font-heading text-lg font-bold mb-3 flex items-center gap-2" style="color: ${cfg.text_color || defaultConfig.text_color};"><i data-lucide="shopping-bag" class="w-5 h-5" style="color: ${cfg.primary_action_color || defaultConfig.primary_action_color};"></i> Bahan-bahan</h3>
+        <ul class="space-y-2">${r.ingredients.map((ing) => `<li class="flex items-start gap-2 text-sm" style="color: ${cfg.secondary_action_color || defaultConfig.secondary_action_color};"><span style="color: ${cfg.primary_action_color || defaultConfig.primary_action_color};">●</span> ${ing}</li>`).join("")}</ul>
+      </div>
+      <div>
+        <h3 class="font-heading text-lg font-bold mb-3 flex items-center gap-2" style="color: ${cfg.text_color || defaultConfig.text_color};"><i data-lucide="chef-hat" class="w-5 h-5" style="color: ${cfg.primary_action_color || defaultConfig.primary_action_color};"></i> Langkah</h3>
+        <ol class="space-y-3">${r.steps.map((s, i) => `<li class="flex gap-3 text-sm"><span class="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style="background: ${cfg.primary_action_color || defaultConfig.primary_action_color}; color: #FFF;">${i + 1}</span><span style="color: ${cfg.secondary_action_color || defaultConfig.secondary_action_color};">${s}</span></li>`).join("")}</ol>
+      </div>`;
+          lucide.createIcons();
+          document.getElementById("srv-minus").onclick = () => {
+            if (servings > 1) {
+              servings--;
+              renderModal();
+            }
+          };
+          document.getElementById("srv-plus").onclick = () => {
+            if (servings < 50) {
+              servings++;
+              renderModal();
+            }
+          };
+        }
+
+        renderModal();
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.style.overflow = "hidden";
+      }
+
+      document.getElementById("modal-close").onclick = () => {
+        document.getElementById("modal").classList.add("hidden");
+        document.getElementById("modal").classList.remove("flex");
+        document.body.style.overflow = "";
+      };
+      document.getElementById("modal").onclick = (e) => {
+        if (e.target === document.getElementById("modal"))
+          document.getElementById("modal-close").click();
+      };
+
+      // Filters
+      document.querySelectorAll(".tag").forEach((btn) => {
+        btn.onclick = () => {
+          currentFilter = btn.dataset.filter;
+          const cfg = window.elementSdk?.config || defaultConfig;
+          document.querySelectorAll(".tag").forEach((b) => {
+            if (b.dataset.filter === currentFilter) {
+              b.style.background =
+                cfg.primary_action_color || defaultConfig.primary_action_color;
+              b.style.color = "#FFF";
+            } else {
+              b.style.background = "#F0E6D9";
+              b.style.color = "#6B5744";
+            }
+          });
+          renderCards();
+        };
+      });
+
+      // Search
+      document.getElementById("search-input").addEventListener("input", (e) => {
+        currentSearch = e.target.value.toLowerCase();
+        renderCards();
+      });
+
+      // Element SDK
+      function applyConfig(config) {
+        const c = { ...defaultConfig, ...config };
+        const font = c.font_family || defaultConfig.font_family;
+        const baseSize = c.font_size || defaultConfig.font_size;
+
+        document.getElementById("app").style.background = c.background_color;
+        document.getElementById("nav-title").textContent = c.site_title;
+        document.getElementById("nav-title").style.color = c.text_color;
+        document.getElementById("hero-title").textContent = c.site_title;
+        document.getElementById("hero-title").style.color = c.text_color;
+        document.getElementById("hero-sub").textContent = c.hero_subtitle;
+        document.getElementById("hero-sub").style.color =
+          c.secondary_action_color;
+
+        document.querySelectorAll(".font-heading").forEach((el) => {
+          el.style.fontFamily = `${font}, Georgia, serif`;
+        });
+        document.querySelectorAll(".font-body, body").forEach((el) => {
+          el.style.fontFamily = `DM Sans, ${font}, sans-serif`;
+        });
+        document.getElementById("hero-title").style.fontSize =
+          `${baseSize * 2.8}px`;
+        document.getElementById("hero-sub").style.fontSize =
+          `${baseSize * 1.1}px`;
+
+        renderCards();
+      }
+
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => applyConfig(config),
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () =>
+                config.background_color || defaultConfig.background_color,
+              set: (v) => {
+                config.background_color = v;
+                window.elementSdk.setConfig({ background_color: v });
+              },
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (v) => {
+                config.surface_color = v;
+                window.elementSdk.setConfig({ surface_color: v });
+              },
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (v) => {
+                config.text_color = v;
+                window.elementSdk.setConfig({ text_color: v });
+              },
+            },
+            {
+              get: () =>
+                config.primary_action_color ||
+                defaultConfig.primary_action_color,
+              set: (v) => {
+                config.primary_action_color = v;
+                window.elementSdk.setConfig({ primary_action_color: v });
+              },
+            },
+            {
+              get: () =>
+                config.secondary_action_color ||
+                defaultConfig.secondary_action_color,
+              set: (v) => {
+                config.secondary_action_color = v;
+                window.elementSdk.setConfig({ secondary_action_color: v });
+              },
+            },
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (v) => {
+              config.font_family = v;
+              window.elementSdk.setConfig({ font_family: v });
+            },
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (v) => {
+              config.font_size = v;
+              window.elementSdk.setConfig({ font_size: v });
+            },
+          },
+        }),
+        mapToEditPanelValues: (config) =>
+          new Map([
+            ["site_title", config.site_title || defaultConfig.site_title],
+            [
+              "hero_subtitle",
+              config.hero_subtitle || defaultConfig.hero_subtitle,
+            ],
+          ]),
+      });
+
+      renderCards();
+      lucide.createIcons();
+    </script>
+  </body>
+</html>
